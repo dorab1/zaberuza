@@ -162,7 +162,8 @@ h2.section-title { font-family: 'Unbounded', 'Manrope', sans-serif; font-weight:
 .survey-lead { margin: 0 0 24px; color: #C9CED6; max-width: 30em; }
 .notice { display: flex; gap: 12px; align-items: flex-start; background: #1E2227; border: 1px solid #343A41; border-radius: 18px; padding: 18px; max-width: 30em; color: #E4E7EB; }
 .notice svg { flex: none; margin-top: 2px; }
-.open-notes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; color: #E4E7EB; }
+.open-note { margin: 0; color: #E4E7EB; max-width: 30em; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form { color: var(--ink); background: #FFFFFF; border-radius: 28px; padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 18px; }
 .form.closed { opacity: 0.55; }
 .field { display: flex; flex-direction: column; gap: 6px; }
@@ -189,6 +190,16 @@ h2.section-title { font-family: 'Unbounded', 'Manrope', sans-serif; font-weight:
 .faq summary { cursor: pointer; font-weight: 800; font-size: 18px; min-height: 28px; }
 .faq details p { margin: 12px 0 0; color: var(--text-2); }
 
+/* cookie banner */
+.cookie { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 50; max-width: 620px; margin: 0 auto; background: var(--ink); color: #FFFFFF; border-radius: 14px; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); font-size: 14px; }
+.cookie[hidden] { display: none; }
+.cookie p { margin: 0; flex: 1 1 280px; color: #E4E7EB; }
+.cookie a { color: #FFFFFF; }
+.cookie-actions { display: flex; gap: 8px; }
+.cookie button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer; border: 1px solid #FFFFFF; }
+.cookie .yes { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.cookie .no { background: transparent; color: #FFFFFF; }
+
 /* footer */
 .site-footer { background: var(--ink); color: #B9BFC8; font-size: 14px; }
 .footer-inner { padding-top: 40px; padding-bottom: 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
@@ -209,7 +220,7 @@ h2.section-title { font-family: 'Unbounded', 'Manrope', sans-serif; font-weight:
     <a href="#how">Как это работает</a>
     <a href="#compare">Сравнение</a>
     <a href="#faq">Вопросы</a>
-    <a href="#survey" class="nav-cta">Анкета</a>
+    <a href="#survey" class="nav-cta" data-goal="nav_survey">Анкета</a>
   </nav>
 </header>
 
@@ -220,7 +231,7 @@ h2.section-title { font-family: 'Unbounded', 'Manrope', sans-serif; font-weight:
     <h1>Заработанные деньги до дня зарплаты</h1>
     <p class="hero-lead">Каждый отработанный день приближает к выплате, и заработанную часть можно взять в любой день. Она вернётся сама из этой выплаты, будь то аванс или зарплата.</p>
     <div class="hero-actions">
-      <a href="#survey" class="btn">Получить зарплату</a>
+      <a href="#survey" class="btn" data-goal="cta_click">Получить зарплату</a>
       <a href="#how" class="btn btn-light">Как это работает</a>
     </div>
     <ul class="ticks">
@@ -320,7 +331,7 @@ h2.section-title { font-family: 'Unbounded', 'Manrope', sans-serif; font-weight:
       <p>Деньги выдаёт банк-партнёр. В день зарплаты сумма списывается автоматически.</p>
     </li>
   </ol>
-  <div class="cta-row"><a href="#survey" class="btn">Получить зарплату</a></div>
+  <div class="cta-row"><a href="#survey" class="btn" data-goal="cta_click">Получить зарплату</a></div>
 </section>
 
 <section id="compare" class="band compare" aria-labelledby="compare-title">
@@ -387,78 +398,72 @@ h2.section-title { font-family: 'Unbounded', 'Manrope', sans-serif; font-weight:
       <p>Модель обучается на синтетических данных с гарантией приватности. Ваши операции не покидают банк.</p>
     </div>
   </div>
-  <div class="cta-row" style="margin-top: 36px"><a href="#survey" class="btn">Получить зарплату</a></div>
+  <div class="cta-row" style="margin-top: 36px"><a href="#survey" class="btn" data-goal="cta_click">Получить зарплату</a></div>
 </section>
 
 <section id="survey" class="survey" aria-labelledby="survey-title">
   <div class="wrap survey-inner">
     <div>
       <h2 id="survey-title" class="section-title">Анкета исследования</h2>
-      <p class="survey-lead">Ответьте на несколько вопросов: так мы поймём, какой сервис нужен, и сообщим вам о запуске первыми. Это займёт около минуты.</p>
-      <div class="notice" id="survey-closed" role="status">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12B76A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span>Анкета откроется с запуском исследования. Сейчас страница не собирает никаких данных.</span>
-      </div>
-      <ul class="open-notes" id="survey-open" hidden>
-        <li>Контакт нужен только для сообщения о запуске.</li>
-        <li>Паспортные данные, номера карт и пароли не запрашиваются.</li>
-      </ul>
+      <p class="survey-lead">Ответьте на несколько вопросов: так мы поймём, какой сервис нужен, и сообщим вам о запуске первыми.</p>
+      <p class="open-note">Контакт нужен только для сообщения о запуске.</p>
     </div>
 
     <div>
-      <form id="f" class="form closed" aria-labelledby="survey-title" novalidate>
+      <form id="f" class="form" aria-labelledby="survey-title" novalidate>
+        <div class="hp" aria-hidden="true"><label>Не заполняйте это поле <input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="field">
           <label for="salary">Зарплата на руки за месяц</label>
-          <select id="salary" name="salary" required disabled>
+          <select id="salary" name="salary" required>
             <option value="">Выберите</option><option>до 30 000 ₽</option><option>от 30 000 до 50 000 ₽</option><option>от 50 000 до 80 000 ₽</option><option>от 80 000 до 120 000 ₽</option><option>больше 120 000 ₽</option>
           </select>
         </div>
         <div class="field">
           <label for="schedule">Как выплачивают зарплату</label>
-          <select id="schedule" name="schedule" required disabled>
+          <select id="schedule" name="schedule" required>
             <option value="">Выберите</option><option>Раз в месяц</option><option>Два раза в месяц</option><option>Чаще</option><option>Нерегулярно</option>
           </select>
         </div>
         <div class="field">
           <label for="bank">Банк зарплатной карты</label>
-          <select id="bank" name="bank" required disabled>
+          <select id="bank" name="bank" required>
             <option value="">Выберите</option><option>Сбербанк</option><option>ВТБ</option><option>Т-Банк</option><option>Альфа-Банк</option><option>Газпромбанк</option><option>Региональный банк</option><option>Другой</option>
           </select>
         </div>
         <div class="field">
           <label for="gap">Сколько обычно не хватает</label>
-          <select id="gap" name="gap" required disabled>
+          <select id="gap" name="gap" required>
             <option value="">Выберите</option><option>Не бывает нехватки</option><option>до 3 000 ₽</option><option>от 3 000 до 7 000 ₽</option><option>от 7 000 до 15 000 ₽</option><option>больше 15 000 ₽</option>
           </select>
         </div>
         <fieldset>
           <legend>Сколько готовы заплатить за 5 000 ₽ на 5 дней</legend>
           <div class="chips">
-            <label class="chip"><input type="radio" name="price" value="Нисколько" disabled>Нисколько</label>
-            <label class="chip"><input type="radio" name="price" value="до 100 ₽" disabled>до 100 ₽</label>
-            <label class="chip"><input type="radio" name="price" value="от 100 до 200 ₽" disabled>от 100 до 200 ₽</label>
-            <label class="chip"><input type="radio" name="price" value="от 200 до 400 ₽" disabled>от 200 до 400 ₽</label>
-            <label class="chip"><input type="radio" name="price" value="больше 400 ₽" disabled>больше 400 ₽</label>
+            <label class="chip"><input type="radio" name="price" value="Нисколько">Нисколько</label>
+            <label class="chip"><input type="radio" name="price" value="до 100 ₽">до 100 ₽</label>
+            <label class="chip"><input type="radio" name="price" value="от 100 до 200 ₽">от 100 до 200 ₽</label>
+            <label class="chip"><input type="radio" name="price" value="от 200 до 400 ₽">от 200 до 400 ₽</label>
+            <label class="chip"><input type="radio" name="price" value="больше 400 ₽">больше 400 ₽</label>
           </div>
         </fieldset>
         <fieldset>
           <legend>Как закрываете нехватку сейчас (можно несколько)</legend>
           <div class="chips">
-            <label class="chip"><input type="checkbox" name="now" value="Займ в МФО" disabled>Займ в МФО</label>
-            <label class="chip"><input type="checkbox" name="now" value="Кредитная карта" disabled>Кредитная карта</label>
-            <label class="chip"><input type="checkbox" name="now" value="Занимаю у близких" disabled>Занимаю у близких</label>
-            <label class="chip"><input type="checkbox" name="now" value="Аванс у работодателя" disabled>Аванс у работодателя</label>
-            <label class="chip"><input type="checkbox" name="now" value="Сервис банка" disabled>Сервис банка</label>
-            <label class="chip"><input type="checkbox" name="now" value="Терплю до зарплаты" disabled>Терплю до зарплаты</label>
+            <label class="chip"><input type="checkbox" name="now" value="Займ в МФО">Займ в МФО</label>
+            <label class="chip"><input type="checkbox" name="now" value="Кредитная карта">Кредитная карта</label>
+            <label class="chip"><input type="checkbox" name="now" value="Занимаю у близких">Занимаю у близких</label>
+            <label class="chip"><input type="checkbox" name="now" value="Аванс у работодателя">Аванс у работодателя</label>
+            <label class="chip"><input type="checkbox" name="now" value="Сервис банка">Сервис банка</label>
+            <label class="chip"><input type="checkbox" name="now" value="Терплю до зарплаты">Терплю до зарплаты</label>
           </div>
         </fieldset>
         <div class="field full">
           <label for="contact">Telegram или email для сообщения о запуске</label>
-          <input id="contact" name="contact" type="text" autocomplete="email" placeholder="@username или name@mail.ru" required disabled>
+          <input id="contact" name="contact" type="text" autocomplete="email" placeholder="@username или name@mail.ru" required>
         </div>
-        <label class="consent full"><input type="checkbox" id="consent" name="consent" required disabled><span>Я даю согласие на обработку указанных данных для связи со мной и исследования спроса в соответствии с <a href="privacy.html">политикой обработки персональных данных</a>.</span></label>
+        <label class="consent full"><input type="checkbox" id="consent" name="consent" required><span>Я даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> для связи со мной и исследования спроса и ознакомлен(а) с <a href="privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</span></label>
         <div class="full">
-          <button type="submit" class="submit" style="width: 100%" disabled>Записаться</button>
+          <button type="submit" class="submit" style="width: 100%">Записаться</button>
           <div class="form-err" id="err" role="alert"></div>
         </div>
       </form>
@@ -487,9 +492,9 @@ h2.section-title { font-family: 'Unbounded', 'Manrope', sans-serif; font-weight:
   </details>
   <details>
     <summary>Как написать разработчикам?</summary>
-    <p>Нет. Сервис в разработке, мы выясняем, сколько людям не хватает до зарплаты. Деньги на этой странице не выдаются и заявки на кредит не принимаются.</p>
+    <p>Telegram: <a href="https://t.me/actcomfort" target="_blank" rel="noopener">@actcomfort</a><br>Почта: <a href="mailto:bahamazava@gmail.com">bahamazava@gmail.com</a><br>ВКонтакте: <a href="https://vk.com/dorab" target="_blank" rel="noopener">vk.com/dorab</a></p>
   </details>
-  <div class="cta-row"><a href="#survey" class="btn">Получить зарплату</a></div>
+  <div class="cta-row"><a href="#survey" class="btn" data-goal="cta_click">Получить зарплату</a></div>
 </section>
 </main>
 
@@ -501,13 +506,55 @@ h2.section-title { font-family: 'Unbounded', 'Manrope', sans-serif; font-weight:
     </div>
     <div class="footer-links">
       <a href="privacy.html">Политика обработки персональных данных</a>
+      <a href="consent.html">Согласие на обработку персональных данных</a>
+      <a href="#" id="cookie-settings">Настройки cookie</a>
       <span>zaberuza.online, 2026</span>
     </div>
   </div>
 </footer>
 
+<div class="cookie" id="cookie" role="region" aria-label="Согласие на cookie" hidden>
+  <p>Мы используем cookie и Яндекс Метрику, чтобы считать посещения сайта, нажатия на кнопки и заполнение анкеты. Подробнее в <a href="privacy.html#cookies">политике</a>.</p>
+  <div class="cookie-actions">
+    <button type="button" class="yes" id="cookie-yes">Принять</button>
+    <button type="button" class="no" id="cookie-no">Отказаться</button>
+  </div>
+</div>
+
 <script>
 const FORM_ENDPOINT = "";
+const METRIKA_ID = "";
+const CONTACT_FALLBACK = "Telegram @actcomfort";
+
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (_) {} }
+};
+
+function goal(name) {
+  if (METRIKA_ID && typeof window.ym === "function") window.ym(Number(METRIKA_ID), "reachGoal", name);
+}
+
+(function analytics() {
+  if (!METRIKA_ID) { document.getElementById("cookie-settings").hidden = true; return; }
+  const banner = document.getElementById("cookie");
+  function loadMetrika() {
+    if (window.ym) return;
+    (function (m, e, t, r, i, k, a) {
+      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+      m[i].l = 1 * new Date();
+      k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+    })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+    window.ym(Number(METRIKA_ID), "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
+  }
+  const choice = store.get("cookie_consent");
+  if (choice === "yes") loadMetrika();
+  else if (choice !== "no") banner.hidden = false;
+  document.getElementById("cookie-yes").addEventListener("click", () => { store.set("cookie_consent", "yes"); banner.hidden = true; loadMetrika(); });
+  document.getElementById("cookie-no").addEventListener("click", () => { store.set("cookie_consent", "no"); banner.hidden = true; });
+  document.getElementById("cookie-settings").addEventListener("click", e => { e.preventDefault(); banner.hidden = false; });
+  document.querySelectorAll("[data-goal]").forEach(el => el.addEventListener("click", () => goal(el.dataset.goal)));
+})();
 
 (function calculator() {
   const salaryEl = document.getElementById("calc-salary");
@@ -581,12 +628,12 @@ const FORM_ENDPOINT = "";
 (function survey() {
   const form = document.getElementById("f");
   const err = document.getElementById("err");
-  if (!FORM_ENDPOINT) return;
-  form.classList.remove("closed");
-  form.querySelectorAll("input, select, button").forEach(el => { el.disabled = false; });
-  document.getElementById("survey-closed").hidden = true;
-  document.getElementById("survey-open").hidden = false;
-  form.addEventListener("input", () => { err.textContent = ""; });
+  const btn = form.querySelector(".submit");
+  let started = false;
+  form.addEventListener("input", () => {
+    err.textContent = "";
+    if (!started) { started = true; goal("form_start"); }
+  });
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const required = ["salary", "schedule", "bank", "gap", "contact"];
@@ -600,19 +647,28 @@ const FORM_ENDPOINT = "";
       err.textContent = "Чтобы записаться, нужно согласие на обработку данных.";
       return;
     }
+    if (!FORM_ENDPOINT) {
+      err.textContent = "Анкета временно недоступна. Напишите нам: " + CONTACT_FALLBACK + ".";
+      return;
+    }
     const data = Object.fromEntries(required.map(id => [id, document.getElementById(id).value.trim()]));
     const price = form.querySelector('input[name="price"]:checked');
     data.price = price ? price.value : "";
     data.now = Array.from(form.querySelectorAll('input[name="now"]:checked')).map(i => i.value);
+    data.consent = true;
+    data.website = document.getElementById("website").value;
     data.utm = Object.fromEntries(new URLSearchParams(location.search));
-    data.created_at = new Date().toISOString();
+    data.page = location.pathname;
+    btn.disabled = true;
     try {
-      const res = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) });
+      const res = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       if (!res.ok) throw new Error(String(res.status));
+      goal("form_submit");
       form.style.display = "none";
       document.getElementById("ok").style.display = "block";
     } catch (_) {
-      err.textContent = "Не получилось отправить. Попробуйте ещё раз через минуту.";
+      btn.disabled = false;
+      err.textContent = "Не получилось отправить. Попробуйте ещё раз через минуту или напишите нам: " + CONTACT_FALLBACK + ".";
     }
   });
 })();
