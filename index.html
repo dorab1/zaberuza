@@ -3,334 +3,619 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Заберуза: деньги, которые вы уже заработали</title>
-<meta name="description" content="Заберуза: исследование и разработка сервиса доступа к уже заработанной части зарплаты до дня выплаты. Сервис в разработке.">
+<title>Дозарплаты: заработанные деньги до дня зарплаты</title>
+<meta name="description" content="Исследование и разработка сервиса доступа к уже заработанной части зарплаты до дня выплаты. Сервис в разработке.">
 <style>
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/manrope-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/unbounded-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/unbounded-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/unbounded-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 :root {
-  --bg: #f7f6f2;
-  --surface: #ffffff;
-  --text: #1d1d1b;
-  --muted: #5f5e5a;
-  --line: #e2e0d8;
-  --accent: #0f6e56;
-  --accent-soft: #e1f5ee;
-  --accent-text: #085041;
-  --danger: #a32d2d;
-  --radius: 14px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141413;
-    --surface: #1f1f1d;
-    --text: #f1efe8;
-    --muted: #b4b2a9;
-    --line: #34332f;
-    --accent: #5dcaa5;
-    --accent-soft: #10362c;
-    --accent-text: #9fe1cb;
-    --danger: #f09595;
-  }
+  --bg: #F4F5F7;
+  --surface: #FFFFFF;
+  --ink: #111315;
+  --text-2: #4A505A;
+  --text-3: #5B616B;
+  --line: #E6E9ED;
+  --accent: #12B76A;
+  --accent-soft: #D4F2E4;
+  --accent-ink: #0B3B26;
+  --bill-fill: #CBEFDE;
+  --bill-stroke: #127E4C;
+  --bill-coin: #94DFBC;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+a { color: inherit; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.display { font-family: 'Unbounded', 'Manrope', sans-serif; }
+h2.section-title { font-family: 'Unbounded', 'Manrope', sans-serif; font-weight: 600; font-size: clamp(26px, 3vw, 36px); letter-spacing: -0.025em; line-height: 1.2; margin: 0 0 36px; }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 15px 26px; border-radius: 14px; font-weight: 700; text-decoration: none; background: var(--ink); color: #FFFFFF; border: 1px solid var(--ink); }
+.btn:hover { background: #2A2E33; }
+.btn-light { background: #FFFFFF; color: var(--ink); border-color: #D9DDE3; }
+.btn-light:hover { background: #F1F3F5; }
+.cta-row { margin-top: 32px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* header */
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 20px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--ink); display: flex; align-items: flex-end; padding: 7px; gap: 3px; flex: none; }
+.logo-mark span { flex: 1; border-radius: 2px; background: var(--accent); }
+.logo-mark span:nth-child(1) { height: 40%; }
+.logo-mark span:nth-child(2) { height: 70%; }
+.logo-mark span:nth-child(3) { height: 100%; background: #3A3F46; }
+.logo-text { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: -0.02em; }
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; font-size: 15px; font-weight: 600; }
+.nav a { color: #3B4048; text-decoration: none; }
+.nav a:hover { color: var(--ink); }
+.nav .nav-cta { background: var(--ink); color: #FFFFFF; padding: 11px 18px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; }
+.nav .nav-cta:hover { background: #2A2E33; color: #FFFFFF; }
+@media (max-width: 640px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .site-header { flex-direction: column; align-items: stretch; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+  .nav { flex-wrap: nowrap; justify-content: space-between; gap: 6px; font-size: 12.5px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { min-height: 40px; display: inline-flex; align-items: center; }
+  .nav .nav-cta { padding: 0 12px; min-height: 40px; }
 }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-header { padding: 20px 0; }
-.logo { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
-.logo span { color: var(--accent); }
-.hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; padding: 32px 0 56px; }
-h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 18px; }
-.lead { font-size: 19px; color: var(--muted); margin: 0 0 26px; max-width: 34em; }
-.badge { display: inline-block; background: var(--accent-soft); color: var(--accent-text); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; margin-bottom: 16px; }
-.btn { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 14px 24px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
-@media (prefers-color-scheme: dark) { .btn { color: #04342c; } }
-.btn:hover { filter: brightness(1.05); }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
-.calc label { display: block; font-size: 14px; color: var(--muted); margin: 0 0 6px; }
-.calc .row { margin-bottom: 16px; }
-input, select { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
-input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.result { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 4px; }
-.result .num { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; color: var(--accent); }
-.result .note { font-size: 14px; color: var(--muted); }
-section { padding: 48px 0; border-top: 1px solid var(--line); }
-h2 { font-size: 28px; letter-spacing: -0.01em; margin: 0 0 24px; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; padding: 0; margin: 0; counter-reset: s; }
-.steps li { counter-increment: s; }
-.steps li::before { content: counter(s); display: inline-flex; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; align-items: center; justify-content: center; margin-bottom: 12px; }
-.steps h3, .compare h3 { margin: 0 0 6px; font-size: 18px; }
-.steps p, .compare p { margin: 0; color: var(--muted); }
-.compare { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.compare .card.ours { border-color: var(--accent); }
-.form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
-.form .full { grid-column: 1 / -1; }
-.form label.q { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
-.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
-.checks label, .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
-.checks input, .consent input { width: auto; margin-top: 5px; accent-color: var(--accent); }
-.consent { color: var(--muted); }
-.consent a, footer a { color: var(--accent); }
-.err { color: var(--danger); font-size: 14px; min-height: 1.2em; margin-top: 4px; }
-.form.off { opacity: .6; }
-.ok { display: none; background: var(--accent-soft); color: var(--accent-text); border-radius: var(--radius); padding: 20px 24px; font-weight: 600; }
-.faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
-.faq summary { cursor: pointer; font-weight: 600; }
-.faq p { color: var(--muted); margin: 10px 0 0; }
-footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
-@media (max-width: 820px) {
-  .hero, .steps, .compare, .form, .checks { grid-template-columns: 1fr; }
-  .hero { padding-top: 8px; gap: 28px; }
-}
+
+/* hero */
+.hero { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 48px; align-items: center; padding-top: 32px; padding-bottom: 72px; }
+.bills { position: absolute; top: max(0px, calc(100% - 700px)); bottom: 0; right: 0; width: min(100%, 640px); overflow: hidden; pointer-events: none; z-index: 0; }
+.bill { position: absolute; will-change: transform; }
+.bill svg { display: block; width: 100%; height: auto; }
+.hero-copy, .calc { position: relative; z-index: 1; }
+.hero h1 { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(36px, 4.8vw, 60px); line-height: 1.04; letter-spacing: -0.035em; margin: 0 0 22px; }
+.hero-lead { font-size: 18px; margin: 0 0 30px; max-width: 34em; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+.ticks { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 15px; font-weight: 600; color: #2B3036; }
+.ticks li { display: flex; align-items: center; gap: 8px; }
+
+/* calculator */
+.calc { background: var(--surface); border-radius: 14px; padding: 28px; border: 1.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.calc h2 { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.02em; margin: 0 0 22px; }
+.calc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.calc-label { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.calc-value { font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
+.calc input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; margin: 0 0 18px; }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid #DDE1E6; margin-bottom: 22px; }
+.tab { font: inherit; font-size: 15px; font-weight: 600; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 0 0 8px; min-height: 44px; background: transparent; color: var(--text-3); cursor: pointer; }
+.tab[aria-pressed="true"] { font-weight: 800; color: var(--ink); border-bottom-color: var(--accent); }
+.result { background: var(--ink); color: #FFFFFF; border-radius: 8px; padding: 22px; }
+.result-label { font-size: 14px; color: #B9BFC8; font-weight: 600; }
+.result-num { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(34px, 4vw, 46px); letter-spacing: -0.03em; color: var(--accent); line-height: 1.15; margin: 4px 0 16px; font-variant-numeric: tabular-nums; }
+.days { display: grid; gap: 2px; margin-bottom: 12px; }
+.day { height: 30px; border-radius: 2px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px; font-size: 11px; font-weight: 600; background: #2C3137; color: #7D848D; }
+.day.on { background: var(--accent); color: #0B2A1B; font-weight: 700; }
+.day.today { outline: 2px solid #FFFFFF; outline-offset: 1px; font-weight: 800; }
+.days.dense .day { font-size: 8px; }
+.result-note { font-size: 13px; color: #B9BFC8; }
+
+/* why */
+.band { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.why { padding-top: 64px; padding-bottom: 64px; }
+.why h2 { max-width: 20em; margin-bottom: 32px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.stat { background: var(--bg); border-radius: 22px; padding: 26px; }
+.stat-num { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 44px; letter-spacing: -0.03em; line-height: 1.1; }
+.stat p { margin: 10px 0 0; color: var(--text-2); }
+.stat.dark { background: var(--ink); color: #FFFFFF; }
+.stat.dark .stat-num { color: var(--accent); }
+.stat.dark p { color: #C9CED6; }
+.sources { margin: 20px 0 0; font-size: 13px; color: var(--text-3); }
+
+/* how */
+.how { padding-top: 80px; padding-bottom: 80px; }
+.how h2 { margin-bottom: 12px; }
+.how-lead { margin: 0 0 36px; color: var(--text-2); max-width: 36em; }
+.timeline { background: var(--surface); border: 1.5px solid var(--ink); border-radius: 12px; padding: 24px 26px 22px; margin-bottom: 24px; }
+.timeline-ends { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 14px; margin-bottom: 44px; }
+.timeline-ends span span { color: var(--text-3); }
+.timeline-track { position: relative; }
+.timeline-today { position: absolute; left: 40%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 800; }
+.timeline-line { position: absolute; left: 40%; top: -6px; bottom: -6px; width: 2px; background: var(--ink); transform: translateX(-1px); z-index: 1; }
+.timeline-days { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 2px; font-size: 11px; font-weight: 700; }
+.timeline-days div { height: 30px; border-radius: 2px; background: #ECEEF1; color: #8A9099; display: flex; align-items: center; justify-content: center; }
+.timeline-days div.on { background: var(--accent); color: #0B2A1B; }
+.timeline-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; margin-top: 16px; }
+.timeline-foot p { margin: 0; }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 26px; }
+.step-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.step h3 { font-size: 20px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.01em; }
+.step p { margin: 0; color: var(--text-2); }
+
+/* compare */
+.compare { position: relative; overflow: hidden; }
+.compare-bills { position: absolute; right: -70px; bottom: -90px; width: 420px; height: 300px; pointer-events: none; z-index: 0; }
+.compare-bills svg { position: absolute; display: block; }
+.compare-inner { position: relative; z-index: 1; padding-top: 80px; padding-bottom: 120px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: stretch; }
+.card { border: 1px solid #D5D9DE; border-radius: 12px; padding: 26px 28px 10px; background: #F7F8FA; }
+.card h3 { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+.card dl { margin: 0; }
+.card dl div { padding: 12px 0; border-top: 1px solid #DDE1E6; }
+.card dt { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #6B7179; }
+.card dd { margin: 2px 0 0; color: #2B3036; }
+.card.ours { background: var(--ink); color: #FFFFFF; border-color: var(--ink); box-shadow: 6px 6px 0 var(--accent); }
+.card.ours dl div { border-top-color: #2E3339; }
+.card.ours dt { color: #9AA1AA; }
+.card.ours dd { color: #FFFFFF; }
+.card.ours dd.hl { color: var(--accent); font-weight: 700; }
+
+/* rules */
+.rules { padding-top: 80px; padding-bottom: 80px; }
+.rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 20px; }
+.rule-num { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 15px; color: #0E8F52; margin-bottom: 10px; }
+.rule h3 { font-size: 19px; font-weight: 800; margin: 0 0 8px; }
+.rule p { margin: 0; color: var(--text-2); }
+
+/* survey */
+.survey { background: var(--ink); color: #FFFFFF; }
+.survey-inner { padding-top: 80px; padding-bottom: 80px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 48px; align-items: start; }
+.survey h2 { font-size: clamp(26px, 3vw, 38px); margin-bottom: 16px; }
+.survey-lead { margin: 0 0 24px; color: #C9CED6; max-width: 30em; }
+.notice { display: flex; gap: 12px; align-items: flex-start; background: #1E2227; border: 1px solid #343A41; border-radius: 18px; padding: 18px; max-width: 30em; color: #E4E7EB; }
+.notice svg { flex: none; margin-top: 2px; }
+.open-notes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; color: #E4E7EB; }
+.form { color: var(--ink); background: #FFFFFF; border-radius: 28px; padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 18px; }
+.form.closed { opacity: 0.55; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .form legend { font-size: 14px; font-weight: 700; }
+.form select, .form input[type=text] { font: inherit; font-size: 16px; min-height: 48px; border: 1px solid #D4D9DF; border-radius: 12px; padding: 0 12px; background: #F7F8FA; color: var(--ink); width: 100%; }
+.form fieldset { grid-column: 1 / -1; border: 0; padding: 0; margin: 0; }
+.form legend { margin-bottom: 10px; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #D4D9DF; border-radius: 999px; font-size: 15px; font-weight: 600; }
+.chip input { accent-color: var(--ink); }
+.full { grid-column: 1 / -1; }
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text-2); }
+.consent input { accent-color: var(--ink); width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.consent a { color: #0B6B3F; }
+.submit { font: inherit; font-weight: 800; font-size: 17px; min-height: 54px; border: 0; border-radius: 14px; background: var(--accent); color: var(--ink); cursor: pointer; }
+.submit:disabled { cursor: not-allowed; }
+.form-err { color: #B42318; font-size: 14px; min-height: 1.2em; margin-top: 6px; }
+.form-ok { display: none; background: var(--accent-soft); color: var(--accent-ink); border-radius: 18px; padding: 20px 24px; font-weight: 700; }
+
+/* faq */
+.faq { max-width: 860px; padding-top: 80px; padding-bottom: 80px; }
+.faq h2 { margin-bottom: 28px; }
+.faq details { border-bottom: 1px solid #DDE1E6; padding: 18px 0; }
+.faq summary { cursor: pointer; font-weight: 800; font-size: 18px; min-height: 28px; }
+.faq details p { margin: 12px 0 0; color: var(--text-2); }
+
+/* footer */
+.site-footer { background: var(--ink); color: #B9BFC8; font-size: 14px; }
+.footer-inner { padding-top: 40px; padding-bottom: 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+.footer-brand { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 18px; color: #FFFFFF; margin-bottom: 10px; }
+.footer-inner p { margin: 0; max-width: 40em; }
+.footer-links { display: flex; flex-direction: column; gap: 8px; }
+.footer-links a { color: #FFFFFF; }
 </style>
 </head>
 <body>
-<header class="wrap"><div class="logo">Забер<span>уза</span></div></header>
 
-<main>
-  <div class="wrap hero">
-    <div>
-      <div class="badge">Сервис в разработке</div>
-      <h1>Деньги, которые вы уже заработали, до дня зарплаты</h1>
-      <p class="lead">С середины месяца часть зарплаты уже заработана. Мы разрабатываем модель, которая считает эту сумму по зачислениям зарплаты на карту, и изучаем, нужен ли людям доступ к ней до дня выплаты с возвратом из ближайшей зарплаты.</p>
-      <a class="btn" href="#signup">Посмотреть анкету</a>
+<header class="wrap site-header">
+  <a href="#top" class="logo" aria-label="Дозарплаты, наверх">
+    <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="logo-text">Дозарплаты</span>
+  </a>
+  <nav class="nav" aria-label="Разделы">
+    <a href="#how">Как это работает</a>
+    <a href="#compare">Сравнение</a>
+    <a href="#faq">Вопросы</a>
+    <a href="#survey" class="nav-cta">Анкета</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="wrap hero">
+  <div class="bills" id="bills" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <h1>Заработанные деньги до дня зарплаты</h1>
+    <p class="hero-lead">Каждый отработанный день приближает к выплате, и заработанную часть можно взять в любой день. Она вернётся сама из этой выплаты, будь то аванс или зарплата.</p>
+    <div class="hero-actions">
+      <a href="#survey" class="btn">Получить зарплату</a>
+      <a href="#how" class="btn btn-light">Как это работает</a>
     </div>
-    <div class="card calc" aria-labelledby="calc-title">
-      <h2 id="calc-title" style="font-size:20px;margin-bottom:16px">Сколько вы уже заработали</h2>
-      <div class="row">
-        <label for="c-salary">Зарплата на руки за месяц, ₽</label>
-        <input id="c-salary" type="number" inputmode="numeric" min="0" step="1000" value="60000">
+    <ul class="ticks">
+      <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E8F52" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Не больше заработанного</li>
+      <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E8F52" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Без участия работодателя</li>
+      <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E8F52" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Банк с лицензией Банка России</li>
+    </ul>
+  </div>
+
+  <div class="calc">
+    <h2>Сколько вы уже заработали</h2>
+    <div class="calc-row">
+      <label for="calc-salary" class="calc-label">Зарплата на руки за месяц</label>
+      <span class="calc-value" id="salary-text">60 000 ₽</span>
+    </div>
+    <input id="calc-salary" type="range" min="20000" max="200000" step="5000" value="60000">
+
+    <div class="calc-label" id="calc-schedule-label" style="margin-bottom: 8px">Как выплачивают</div>
+    <div class="tabs" role="group" aria-labelledby="calc-schedule-label">
+      <button type="button" class="tab" data-per="1" aria-pressed="false">Раз в месяц</button>
+      <button type="button" class="tab" data-per="2" aria-pressed="true">Аванс и зарплата</button>
+    </div>
+
+    <div class="calc-row">
+      <label for="calc-days" class="calc-label">Отработано дней в периоде</label>
+      <span class="calc-value" id="days-text">6 из 15</span>
+    </div>
+    <input id="calc-days" type="range" min="0" max="15" step="1" value="6">
+
+    <div class="result">
+      <div class="result-label">Заработано на сегодня</div>
+      <div class="result-num" id="earned" aria-live="polite">12 000 ₽</div>
+      <div class="days" id="days" aria-hidden="true"></div>
+      <div class="result-note">Расчёт примерный. Модель будет учитывать реальные даты и суммы зачислений.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="why-title">
+  <div class="wrap why">
+    <h2 id="why-title" class="section-title">Деньги нужны до зарплаты, а короткие займы дорожают</h2>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">0,8%</div>
+        <p>в день: столько может стоить займ до зарплаты в МФО</p>
       </div>
-      <div class="row">
-        <label for="c-schedule">Как выплачивают</label>
-        <select id="c-schedule">
-          <option value="1">Раз в месяц</option>
-          <option value="2" selected>Два раза в месяц (аванс и зарплата)</option>
-        </select>
+      <div class="stat">
+        <div class="stat-num">41%</div>
+        <p>на столько сократилась выдача займов до зарплаты в первом полугодии 2026 года</p>
       </div>
-      <div class="row">
-        <label for="c-day">Число месяца, когда приходит зарплата</label>
-        <input id="c-day" type="number" inputmode="numeric" min="1" max="28" value="5">
+      <div class="stat dark">
+        <div class="stat-num">11 млн</div>
+        <p>зарплатных клиентов одного крупного банка уже получили доступ к заработанному до дня выплаты</p>
       </div>
-      <div class="result" aria-live="polite">
-        <div class="note">Заработано с последней выплаты</div>
-        <div class="num" id="c-earned">0 ₽</div>
-        <div class="note" id="c-detail"></div>
+    </div>
+    <p class="sources">Источники: Банк России, «Эксперт РА», Финуслуги, 2026.</p>
+  </div>
+</section>
+
+<section id="how" class="wrap how" aria-labelledby="how-title">
+  <h2 id="how-title" class="section-title">Как это будет работать</h2>
+  <p class="how-lead">Работодателю ничего подключать не нужно: расчёт идёт по зачислениям зарплаты на вашу карту.</p>
+
+  <div class="timeline">
+    <div class="timeline-ends">
+      <span><strong>5 ноября</strong> <span>зарплата</span></span>
+      <span><strong>20 ноября</strong> <span>аванс</span></span>
+    </div>
+    <div class="timeline-track" aria-hidden="true">
+      <div class="timeline-today">Сегодня, 11 ноября</div>
+      <div class="timeline-line"></div>
+      <div class="timeline-days">
+        <div class="on">5</div><div class="on">6</div><div class="on">7</div><div class="on">8</div><div class="on">9</div><div class="on">10</div>
+        <div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div>
       </div>
+    </div>
+    <div class="timeline-foot">
+      <p style="font-size: 14px; color: var(--text-3)">Пример: зарплата 60 000 ₽ в месяц, выплаты 5 и 20 числа.</p>
+      <p style="font-size: 15px"><span style="color: var(--text-3)">Заработано к 11 ноября:</span> <strong class="display" style="font-size: 18px">12 000 ₽</strong></p>
     </div>
   </div>
 
-  <section>
-    <div class="wrap">
-      <h2>Как это будет работать</h2>
-      <ol class="steps">
-        <li><h3>Подключаете карту</h3><p>Ту, на которую приходит зарплата. Работодателю ничего подключать не нужно.</p></li>
-        <li><h3>Видите доступную сумму</h3><p>Модель считает, сколько вы заработали на сегодня. Больше этой суммы получить нельзя.</p></li>
-        <li><h3>Получаете деньги</h3><p>Деньги выдаёт банк-партнёр с лицензией Банка России. В день зарплаты сумма списывается автоматически.</p></li>
-      </ol>
-    </div>
-  </section>
+  <ol class="steps">
+    <li class="step">
+      <div class="step-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B3B26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg></div>
+      <h3>Подключаете зарплатную карту</h3>
+      <p>Ту, на которую приходит зарплата. Работодатель ничего не подключает.</p>
+    </li>
+    <li class="step">
+      <div class="step-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B3B26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+      <h3>Видите доступную сумму</h3>
+      <p>Модель считает, сколько вы заработали на сегодня. Больше этой суммы получить нельзя.</p>
+    </li>
+    <li class="step">
+      <div class="step-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B3B26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></div>
+      <h3>Возврат в день зарплаты</h3>
+      <p>Деньги выдаёт банк-партнёр. В день зарплаты сумма списывается автоматически.</p>
+    </li>
+  </ol>
+  <div class="cta-row"><a href="#survey" class="btn">Получить зарплату</a></div>
+</section>
 
-  <section>
-    <div class="wrap">
-      <h2>Чем это отличается</h2>
-      <div class="compare">
-        <div class="card"><h3>Займ до зарплаты в МФО</h3><p>До 0,8% в день, запись МФО в кредитной истории, сумма не привязана к вашему доходу.</p></div>
-        <div class="card"><h3>Кредитная карта</h3><p>Нужно одобрение и лимит, проценты после льготного периода, легко уйти в долг больше зарплаты.</p></div>
-        <div class="card ours"><h3>Заберуза</h3><p>Только уже заработанные деньги, погашение из ближайшей зарплаты, одна запись банка в кредитной истории.</p></div>
+<section id="compare" class="band compare" aria-labelledby="compare-title">
+  <div class="compare-bills" aria-hidden="true">
+    <svg viewBox="0 0 120 64" width="320" style="right: 40px; bottom: 120px; transform: rotate(-18deg)"><rect x="1" y="1" width="118" height="62" rx="8" fill="#CBEFDE" stroke="#127E4C" stroke-width="1.2"/><rect x="8" y="8" width="104" height="48" rx="5" fill="none" stroke="#127E4C" stroke-opacity="0.35" stroke-width="1"/><circle cx="60" cy="32" r="14" fill="#94DFBC" stroke="#127E4C" stroke-width="1"/><text x="60" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1A14" font-family="Manrope, sans-serif">₽</text></svg>
+    <svg viewBox="0 0 120 64" width="340" style="right: 0; bottom: 40px; transform: rotate(-6deg)"><rect x="1" y="1" width="118" height="62" rx="8" fill="#CBEFDE" stroke="#127E4C" stroke-width="1.2"/><rect x="8" y="8" width="104" height="48" rx="5" fill="none" stroke="#127E4C" stroke-opacity="0.35" stroke-width="1"/><circle cx="60" cy="32" r="14" fill="#94DFBC" stroke="#127E4C" stroke-width="1"/><text x="60" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1A14" font-family="Manrope, sans-serif">₽</text><path d="M16 20h18M16 26h12M86 40h18M92 46h12" stroke="#127E4C" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 120 64" width="300" style="right: 70px; bottom: -10px; transform: rotate(9deg)"><rect x="1" y="1" width="118" height="62" rx="8" fill="#CBEFDE" stroke="#127E4C" stroke-width="1.2"/><rect x="8" y="8" width="104" height="48" rx="5" fill="none" stroke="#127E4C" stroke-opacity="0.35" stroke-width="1"/><circle cx="60" cy="32" r="14" fill="#94DFBC" stroke="#127E4C" stroke-width="1"/><text x="60" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1A14" font-family="Manrope, sans-serif">₽</text></svg>
+  </div>
+  <div class="wrap compare-inner">
+    <h2 id="compare-title" class="section-title">Чем это отличается</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Займ до зарплаты в МФО</h3>
+        <dl>
+          <div><dt>Цена</dt><dd>до 0,8% в день</dd></div>
+          <div><dt>Сумма</dt><dd>не связана с доходом</dd></div>
+          <div><dt>Кредитная история</dt><dd>запись МФО</dd></div>
+          <div><dt>Возврат</dt><dd>вручную к сроку займа</dd></div>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>Кредитная карта</h3>
+        <dl>
+          <div><dt>Цена</dt><dd>проценты после льготного периода</dd></div>
+          <div><dt>Сумма</dt><dd>лимит после одобрения банка</dd></div>
+          <div><dt>Кредитная история</dt><dd>кредитная карта, долг легко превышает зарплату</dd></div>
+          <div><dt>Возврат</dt><dd>минимальными платежами</dd></div>
+        </dl>
+      </div>
+      <div class="card ours">
+        <h3>Заберуза</h3>
+        <dl>
+          <div><dt>Цена</dt><dd>зависит от суммы</dd></div>
+          <div><dt>Сумма</dt><dd class="hl">не больше уже заработанного</dd></div>
+          <div><dt>Кредитная история</dt><dd>одна запись банка</dd></div>
+          <div><dt>Возврат</dt><dd>автоматически из ближайшей выплаты</dd></div>
+        </dl>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="signup">
-    <div class="wrap">
-      <h2>Анкета исследования</h2>
-      <p class="lead" style="margin-bottom:24px" id="signup-lead">Ответьте на несколько вопросов: так мы поймём, какой сервис нужен, и сообщим вам о запуске первыми. Это займёт около минуты.</p>
-      <form id="f" class="card form" novalidate>
-        <div>
-          <label class="q" for="salary">Зарплата на руки за месяц</label>
-          <select id="salary" name="salary" required>
-            <option value="">Выберите</option>
-            <option>до 30 000 ₽</option>
-            <option>30 000 – 50 000 ₽</option>
-            <option>50 000 – 80 000 ₽</option>
-            <option>80 000 – 120 000 ₽</option>
-            <option>больше 120 000 ₽</option>
+<section class="wrap rules" aria-labelledby="rules-title">
+  <h2 id="rules-title" class="section-title">Принципы сервиса</h2>
+  <div class="rules-grid">
+    <div class="rule">
+      <div class="rule-num">01</div>
+      <h3>Не больше заработанного</h3>
+      <p>Лимит не превышает сумму, которую вы уже заработали в текущем периоде.</p>
+    </div>
+    <div class="rule">
+      <div class="rule-num">02</div>
+      <h3>Без привычки к долгу</h3>
+      <p>Частота обращений ограничена, чтобы сервис закрывал разрыв, а не становился постоянным займом.</p>
+    </div>
+    <div class="rule">
+      <div class="rule-num">03</div>
+      <h3>Банк с лицензией</h3>
+      <p>Деньги выдаёт банк-партнёр с лицензией Банка России. Мы разрабатываем технологию расчёта.</p>
+    </div>
+    <div class="rule">
+      <div class="rule-num">04</div>
+      <h3>Данные остаются в банке</h3>
+      <p>Модель обучается на синтетических данных с гарантией приватности. Ваши операции не покидают банк.</p>
+    </div>
+  </div>
+  <div class="cta-row" style="margin-top: 36px"><a href="#survey" class="btn">Получить зарплату</a></div>
+</section>
+
+<section id="survey" class="survey" aria-labelledby="survey-title">
+  <div class="wrap survey-inner">
+    <div>
+      <h2 id="survey-title" class="section-title">Анкета исследования</h2>
+      <p class="survey-lead">Ответьте на несколько вопросов: так мы поймём, какой сервис нужен, и сообщим вам о запуске первыми. Это займёт около минуты.</p>
+      <div class="notice" id="survey-closed" role="status">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12B76A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Анкета откроется с запуском исследования. Сейчас страница не собирает никаких данных.</span>
+      </div>
+      <ul class="open-notes" id="survey-open" hidden>
+        <li>Контакт нужен только для сообщения о запуске.</li>
+        <li>Паспортные данные, номера карт и пароли не запрашиваются.</li>
+      </ul>
+    </div>
+
+    <div>
+      <form id="f" class="form closed" aria-labelledby="survey-title" novalidate>
+        <div class="field">
+          <label for="salary">Зарплата на руки за месяц</label>
+          <select id="salary" name="salary" required disabled>
+            <option value="">Выберите</option><option>до 30 000 ₽</option><option>от 30 000 до 50 000 ₽</option><option>от 50 000 до 80 000 ₽</option><option>от 80 000 до 120 000 ₽</option><option>больше 120 000 ₽</option>
           </select>
         </div>
-        <div>
-          <label class="q" for="schedule">Как выплачивают зарплату</label>
-          <select id="schedule" name="schedule" required>
-            <option value="">Выберите</option>
-            <option>Раз в месяц</option>
-            <option>Два раза в месяц</option>
-            <option>Чаще</option>
-            <option>Нерегулярно</option>
+        <div class="field">
+          <label for="schedule">Как выплачивают зарплату</label>
+          <select id="schedule" name="schedule" required disabled>
+            <option value="">Выберите</option><option>Раз в месяц</option><option>Два раза в месяц</option><option>Чаще</option><option>Нерегулярно</option>
           </select>
         </div>
-        <div>
-          <label class="q" for="bank">Банк зарплатной карты</label>
-          <select id="bank" name="bank" required>
-            <option value="">Выберите</option>
-            <option>Сбербанк</option>
-            <option>ВТБ</option>
-            <option>Т-Банк</option>
-            <option>Альфа-Банк</option>
-            <option>Газпромбанк</option>
-            <option>Региональный банк</option>
-            <option>Другой</option>
+        <div class="field">
+          <label for="bank">Банк зарплатной карты</label>
+          <select id="bank" name="bank" required disabled>
+            <option value="">Выберите</option><option>Сбербанк</option><option>ВТБ</option><option>Т-Банк</option><option>Альфа-Банк</option><option>Газпромбанк</option><option>Региональный банк</option><option>Другой</option>
           </select>
         </div>
-        <div>
-          <label class="q" for="gap">Сколько обычно не хватает до зарплаты</label>
-          <select id="gap" name="gap" required>
-            <option value="">Выберите</option>
-            <option>Не бывает нехватки</option>
-            <option>до 3 000 ₽</option>
-            <option>3 000 – 7 000 ₽</option>
-            <option>7 000 – 15 000 ₽</option>
-            <option>больше 15 000 ₽</option>
+        <div class="field">
+          <label for="gap">Сколько обычно не хватает</label>
+          <select id="gap" name="gap" required disabled>
+            <option value="">Выберите</option><option>Не бывает нехватки</option><option>до 3 000 ₽</option><option>от 3 000 до 7 000 ₽</option><option>от 7 000 до 15 000 ₽</option><option>больше 15 000 ₽</option>
           </select>
         </div>
-        <div>
-          <label class="q" for="days">За сколько дней до зарплаты заканчиваются деньги</label>
-          <select id="days" name="days" required>
-            <option value="">Выберите</option>
-            <option>Не заканчиваются</option>
-            <option>1–3 дня</option>
-            <option>4–7 дней</option>
-            <option>больше недели</option>
-          </select>
-        </div>
-        <div>
-          <label class="q" for="price">Сколько готовы заплатить за 5 000 ₽ на 5 дней</label>
-          <select id="price" name="price" required>
-            <option value="">Выберите</option>
-            <option>Нисколько</option>
-            <option>до 100 ₽</option>
-            <option>100 – 200 ₽</option>
-            <option>200 – 400 ₽</option>
-            <option>больше 400 ₽</option>
-          </select>
-        </div>
-        <div class="full">
-          <span class="q" style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">Как вы закрываете нехватку сейчас (можно несколько)</span>
-          <div class="checks">
-            <label><input type="checkbox" name="now" value="Займ в МФО"> Займ в МФО</label>
-            <label><input type="checkbox" name="now" value="Кредитная карта"> Кредитная карта</label>
-            <label><input type="checkbox" name="now" value="Занимаю у близких"> Занимаю у близких</label>
-            <label><input type="checkbox" name="now" value="Аванс у работодателя"> Аванс у работодателя</label>
-            <label><input type="checkbox" name="now" value="Сервис банка"> Сервис банка «зарплата раньше»</label>
-            <label><input type="checkbox" name="now" value="Терплю до зарплаты"> Терплю до зарплаты</label>
+        <fieldset>
+          <legend>Сколько готовы заплатить за 5 000 ₽ на 5 дней</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="price" value="Нисколько" disabled>Нисколько</label>
+            <label class="chip"><input type="radio" name="price" value="до 100 ₽" disabled>до 100 ₽</label>
+            <label class="chip"><input type="radio" name="price" value="от 100 до 200 ₽" disabled>от 100 до 200 ₽</label>
+            <label class="chip"><input type="radio" name="price" value="от 200 до 400 ₽" disabled>от 200 до 400 ₽</label>
+            <label class="chip"><input type="radio" name="price" value="больше 400 ₽" disabled>больше 400 ₽</label>
           </div>
+        </fieldset>
+        <fieldset>
+          <legend>Как закрываете нехватку сейчас (можно несколько)</legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="now" value="Займ в МФО" disabled>Займ в МФО</label>
+            <label class="chip"><input type="checkbox" name="now" value="Кредитная карта" disabled>Кредитная карта</label>
+            <label class="chip"><input type="checkbox" name="now" value="Занимаю у близких" disabled>Занимаю у близких</label>
+            <label class="chip"><input type="checkbox" name="now" value="Аванс у работодателя" disabled>Аванс у работодателя</label>
+            <label class="chip"><input type="checkbox" name="now" value="Сервис банка" disabled>Сервис банка</label>
+            <label class="chip"><input type="checkbox" name="now" value="Терплю до зарплаты" disabled>Терплю до зарплаты</label>
+          </div>
+        </fieldset>
+        <div class="field full">
+          <label for="contact">Telegram или email для сообщения о запуске</label>
+          <input id="contact" name="contact" type="text" autocomplete="email" placeholder="@username или name@mail.ru" required disabled>
         </div>
+        <label class="consent full"><input type="checkbox" id="consent" name="consent" required disabled><span>Я даю согласие на обработку указанных данных для связи со мной и исследования спроса в соответствии с <a href="privacy.html">политикой обработки персональных данных</a>.</span></label>
         <div class="full">
-          <label class="q" for="contact">Telegram или email для сообщения о запуске</label>
-          <input id="contact" name="contact" type="text" autocomplete="email" placeholder="@username или name@mail.ru" required>
-        </div>
-        <div class="full">
-          <label class="consent"><input id="consent" type="checkbox" name="consent" required> <span>Я даю согласие на обработку указанных данных для связи со мной и исследования спроса в соответствии с <a href="privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</span></label>
-        </div>
-        <div class="full">
-          <button class="btn" type="submit">Записаться</button>
-          <div class="err" id="err" role="alert"></div>
+          <button type="submit" class="submit" style="width: 100%" disabled>Записаться</button>
+          <div class="form-err" id="err" role="alert"></div>
         </div>
       </form>
-      <div class="ok" id="ok" role="status">Спасибо! Вы в листе ожидания. Мы напишем, когда сервис заработает.</div>
+      <div class="form-ok" id="ok" role="status">Спасибо! Вы в листе ожидания. Мы напишем, когда сервис заработает.</div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="faq">
-    <div class="wrap">
-      <h2>Вопросы</h2>
-      <details><summary>Это уже работает?</summary><p>Нет. Сервис в разработке, мы выясняем, сколько людям не хватает до зарплаты. Деньги на этой странице не выдаются и заявки на кредит не принимаются.</p></details>
-      <details><summary>Кто будет выдавать деньги?</summary><p>Банк-партнёр с лицензией Банка России. Мы разрабатываем модель, которая считает, сколько вы уже заработали.</p></details>
-      <details><summary>Сколько это будет стоить?</summary><p>Мы хотим, чтобы стоимость зависела от суммы и была ниже займа МФО. Ответ на вопрос о цене в анкете поможет нам её выбрать.</p></details>
-      <details><summary>Нужно ли что-то делать работодателю?</summary><p>Нет. Расчёт выполняется по зачислениям зарплаты на вашу карту.</p></details>
-    </div>
-  </section>
+<section id="faq" class="wrap faq" aria-labelledby="faq-title">
+  <h2 id="faq-title" class="section-title">Вопросы</h2>
+  <details>
+    <summary>Кто будет выдавать деньги?</summary>
+    <p>Банк-партнёр с лицензией Банка России. Мы разрабатываем модель, которая считает, сколько вы уже заработали.</p>
+  </details>
+  <details>
+    <summary>Сколько это будет стоить?</summary>
+    <p>Мы хотим, чтобы стоимость зависела от суммы и была ниже займа МФО. Ответ о цене в анкете поможет её выбрать.</p>
+  </details>
+  <details>
+    <summary>Нужно ли что-то делать работодателю?</summary>
+    <p>Нет. Расчёт выполняется по зачислениям зарплаты на вашу карту.</p>
+  </details>
+  <details>
+    <summary>Как защищены мои данные?</summary>
+    <p>Модель обучается на синтетических данных с математической гарантией приватности, ваши операции не покидают банк. Анкета хранится на серверах в России.</p>
+  </details>
+  <details>
+    <summary>Как написать разработчикам?</summary>
+    <p>Нет. Сервис в разработке, мы выясняем, сколько людям не хватает до зарплаты. Деньги на этой странице не выдаются и заявки на кредит не принимаются.</p>
+  </details>
+  <div class="cta-row"><a href="#survey" class="btn">Получить зарплату</a></div>
+</section>
 </main>
 
-<footer class="wrap">
-  <p>Заберуза: проект находится в разработке, не является кредитной организацией и не выдаёт займы. Предложение не является публичной офертой.</p>
-  <p><a href="privacy.html">Политика обработки персональных данных</a></p>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <div class="footer-brand">Заберуза</div>
+      <p>Проект находится в разработке, не является кредитной организацией и не выдаёт займы. Информация на сайте не является публичной офертой.</p>
+    </div>
+    <div class="footer-links">
+      <a href="privacy.html">Политика обработки персональных данных</a>
+      <span>zaberuza.online, 2026</span>
+    </div>
+  </div>
 </footer>
 
 <script>
 const FORM_ENDPOINT = "";
 
-const fmt = n => Math.round(n).toLocaleString("ru-RU") + " ₽";
-const salaryEl = document.getElementById("c-salary");
-const scheduleEl = document.getElementById("c-schedule");
-const dayEl = document.getElementById("c-day");
+(function calculator() {
+  const salaryEl = document.getElementById("calc-salary");
+  const daysEl = document.getElementById("calc-days");
+  const tabs = Array.from(document.querySelectorAll(".tab"));
+  const daysBox = document.getElementById("days");
+  const fmt = n => Math.round(n).toLocaleString("ru-RU") + " ₽";
+  let per = 2;
 
-function lastPayday(today, day, perMonth) {
-  const dates = [];
-  for (let m = -2; m <= 0; m++) {
-    const base = new Date(today.getFullYear(), today.getMonth() + m, 1);
-    dates.push(new Date(base.getFullYear(), base.getMonth(), day));
-    if (perMonth === 2) dates.push(new Date(base.getFullYear(), base.getMonth(), Math.min(day + 15, 28)));
+  function render() {
+    const period = per === 2 ? 15 : 30;
+    daysEl.max = String(period);
+    const passed = Math.min(Number(daysEl.value), period);
+    const salary = Number(salaryEl.value);
+    const earned = Math.round((salary / per) * (passed / period) / 10) * 10;
+    document.getElementById("salary-text").textContent = fmt(salary);
+    document.getElementById("days-text").textContent = passed + " из " + period;
+    document.getElementById("earned").textContent = fmt(earned);
+    tabs.forEach(t => t.setAttribute("aria-pressed", String(Number(t.dataset.per) === per)));
+    daysBox.style.gridTemplateColumns = "repeat(" + period + ", minmax(0, 1fr))";
+    daysBox.classList.toggle("dense", period > 15);
+    daysBox.textContent = "";
+    for (let i = 0; i < period; i++) {
+      const d = document.createElement("div");
+      d.className = "day" + (i < passed ? " on" : "") + (i === passed - 1 ? " today" : "");
+      d.textContent = String(i + 1);
+      daysBox.appendChild(d);
+    }
   }
-  return dates.filter(d => d <= today).sort((a, b) => b - a)[0];
-}
+  salaryEl.addEventListener("input", render);
+  daysEl.addEventListener("input", render);
+  tabs.forEach(t => t.addEventListener("click", () => { per = Number(t.dataset.per); render(); }));
+  render();
+})();
 
-function calc() {
-  const salary = Math.max(0, Number(salaryEl.value) || 0);
-  const perMonth = Number(scheduleEl.value);
-  const day = Math.min(28, Math.max(1, Number(dayEl.value) || 1));
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const last = lastPayday(today, day, perMonth);
-  const periodDays = perMonth === 2 ? 15 : 30;
-  const passed = Math.min(periodDays, Math.round((today - last) / 86400000));
-  const earned = salary / perMonth * passed / periodDays;
-  document.getElementById("c-earned").textContent = fmt(earned);
-  document.getElementById("c-detail").textContent = passed === 0
-    ? "Сегодня день выплаты: новый период только начался."
-    : "Прошло " + passed + " из " + periodDays + " дней расчётного периода. Расчёт примерный.";
-}
-[salaryEl, scheduleEl, dayEl].forEach(el => el.addEventListener("input", calc));
-calc();
+(function fallingBills() {
+  const box = document.getElementById("bills");
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const svg = '<svg viewBox="0 0 120 64"><rect x="1" y="1" width="118" height="62" rx="8" fill="#CBEFDE" stroke="#127E4C" stroke-width="2"/><rect x="8" y="8" width="104" height="48" rx="5" fill="none" stroke="#127E4C" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="60" cy="32" r="14" fill="#94DFBC" stroke="#127E4C" stroke-width="1.5"/><text x="60" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1A14" font-family="Manrope, sans-serif">₽</text><path d="M16 20h18M16 26h12M86 40h18M92 46h12" stroke="#127E4C" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/></svg>';
+  const spec = [
+    [4, 150, -14, 11.5, 0.0], [30, 118, 9, 9.5, 0.35], [58, 136, -6, 12.5, 0.7],
+    [80, 104, 16, 10.0, 0.15], [16, 96, 21, 13.5, 0.55], [46, 160, -19, 10.5, 0.9],
+    [70, 126, 4, 14.0, 0.45], [90, 92, -24, 9.0, 0.8], [36, 108, 13, 12.0, 0.25],
+    [62, 98, -11, 11.0, 0.62], [10, 132, 7, 15.0, 0.12], [84, 144, -3, 13.0, 0.5]
+  ];
+  spec.forEach(([left, w, rot, secs, phase], i) => {
+    const el = document.createElement("div");
+    el.className = "bill";
+    el.innerHTML = svg;
+    el.style.left = left + "%";
+    el.style.width = w + "px";
+    el.style.transform = "rotate(" + rot + "deg)";
+    box.appendChild(el);
+    if (reduce || !el.animate) {
+      el.style.top = (8 + (i * 29) % 78) + "%";
+      el.style.opacity = "0.55";
+      return;
+    }
+    el.style.top = "-180px";
+    const dx = (i % 2 ? 1 : -1) * (30 + (i * 17) % 50);
+    const spin = rot + (i % 2 ? 1 : -1) * (120 + (i * 37) % 140);
+    el.animate([
+      { transform: "translate(0px, 0px) rotate(" + rot + "deg)", opacity: 0 },
+      { opacity: 0.95, offset: 0.1 },
+      { opacity: 0.95, offset: 0.85 },
+      { transform: "translate(" + dx + "px, 980px) rotate(" + spin + "deg)", opacity: 0 }
+    ], { duration: secs * 1000, delay: -phase * secs * 1000, iterations: Infinity, easing: "linear" });
+  });
+})();
 
-const form = document.getElementById("f");
-if (!FORM_ENDPOINT) {
-  form.querySelectorAll("input, select, button").forEach(el => { el.disabled = true; });
-  form.classList.add("off");
-  document.getElementById("signup-lead").textContent = "Анкета откроется с запуском исследования. Сейчас страница не собирает никаких данных.";
-}
-const err = document.getElementById("err");
-form.addEventListener("input", () => { err.textContent = ""; });
-form.addEventListener("submit", async e => {
-  e.preventDefault();
-  const required = ["salary", "schedule", "bank", "gap", "days", "price", "contact"];
-  const missing = required.filter(id => !document.getElementById(id).value.trim());
-  if (missing.length) {
-    err.textContent = "Заполните все вопросы и контакт для связи.";
-    document.getElementById(missing[0]).focus();
-    return;
-  }
-  if (!document.getElementById("consent").checked) {
-    err.textContent = "Чтобы записаться, нужно согласие на обработку данных.";
-    return;
-  }
-  const data = Object.fromEntries(required.map(id => [id, document.getElementById(id).value.trim()]));
-  data.now = [...form.querySelectorAll('input[name="now"]:checked')].map(i => i.value);
-  data.utm = Object.fromEntries(new URLSearchParams(location.search));
-  data.created_at = new Date().toISOString();
+(function survey() {
+  const form = document.getElementById("f");
+  const err = document.getElementById("err");
   if (!FORM_ENDPOINT) return;
-  try {
-    const res = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) });
-    if (!res.ok) throw new Error(res.status);
-    form.style.display = "none";
-    document.getElementById("ok").style.display = "block";
-  } catch (_) {
-    err.textContent = "Не получилось отправить. Попробуйте ещё раз через минуту.";
-  }
-});
+  form.classList.remove("closed");
+  form.querySelectorAll("input, select, button").forEach(el => { el.disabled = false; });
+  document.getElementById("survey-closed").hidden = true;
+  document.getElementById("survey-open").hidden = false;
+  form.addEventListener("input", () => { err.textContent = ""; });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const required = ["salary", "schedule", "bank", "gap", "contact"];
+    const missing = required.filter(id => !document.getElementById(id).value.trim());
+    if (missing.length) {
+      err.textContent = "Заполните все вопросы и контакт для связи.";
+      document.getElementById(missing[0]).focus();
+      return;
+    }
+    if (!document.getElementById("consent").checked) {
+      err.textContent = "Чтобы записаться, нужно согласие на обработку данных.";
+      return;
+    }
+    const data = Object.fromEntries(required.map(id => [id, document.getElementById(id).value.trim()]));
+    const price = form.querySelector('input[name="price"]:checked');
+    data.price = price ? price.value : "";
+    data.now = Array.from(form.querySelectorAll('input[name="now"]:checked')).map(i => i.value);
+    data.utm = Object.fromEntries(new URLSearchParams(location.search));
+    data.created_at = new Date().toISOString();
+    try {
+      const res = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) });
+      if (!res.ok) throw new Error(String(res.status));
+      form.style.display = "none";
+      document.getElementById("ok").style.display = "block";
+    } catch (_) {
+      err.textContent = "Не получилось отправить. Попробуйте ещё раз через минуту.";
+    }
+  });
+})();
 </script>
 </body>
 </html>
